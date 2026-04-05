@@ -38,18 +38,43 @@ export const register = async (req, res) => {
 
 
 // ✅ LOGIN (ACCESS + REFRESH TOKENS)
+
+
 export const login = async (req, res) => {
   try {
-    const { user, accessToken, refreshToken } =
-      await loginUser(req.body.email, req.body.password);
+    const { email, password } = req.body;
+
+    // check user
+    const user = await prisma.user.findUnique({
+      where: { email }
+    });
+
+    if (!user) {
+      return res.status(400).json({ message: "User not found" });
+    }
+
+    // check password
+    const isMatch = await bcrypt.compare(password, user.password);
+
+    if (!isMatch) {
+      return res.status(400).json({ message: "Invalid password" });
+    }
+
+    // generate token
+    const token = jwt.sign(
+      { id: user.id, role: user.role },
+      process.env.JWT_SECRET,
+      { expiresIn: '1d' }
+    );
 
     res.json({
-      user,
-      accessToken,
-      refreshToken
+      accessToken: token,
+      user
     });
-  } catch (e) {
-    res.status(400).json({ message: e.message });
+
+  } catch (err) {
+    console.log(err);
+    res.status(400).json({ message: err.message });
   }
 };
 
