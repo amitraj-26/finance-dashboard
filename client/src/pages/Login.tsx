@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { API } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
-
+import { toast } from 'react-hot-toast/headless';
+// import toast from 'react-hot-toast';
+toast.success('Login successful!'); // 🔥 ADD THIS
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
