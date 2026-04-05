@@ -8,12 +8,31 @@ import { generateAccessToken } from '../utils/jwt.js';
 
 
 // ✅ REGISTER
+// import prisma from '../config/db.js';
+import bcrypt from 'bcrypt';
+
 export const register = async (req, res) => {
   try {
-    const user = await registerUser(req.body);
+    const { name, email, password, role } = req.body;
+
+    console.log("BODY:", req.body); // DEBUG
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await prisma.user.create({
+      data: {
+        name,
+        email,
+        password: hashedPassword,
+        role: role || 'VIEWER' // 🔥 IMPORTANT FIX
+      }
+    });
+
     res.json(user);
-  } catch (e) {
-    res.status(400).json({ message: e.message });
+
+  } catch (err) {
+    console.log(err);
+    res.status(400).json({ message: err.message });
   }
 };
 
